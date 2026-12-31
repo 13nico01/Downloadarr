@@ -1,0 +1,6 @@
+# Local experiments and media
+__pycache__/
+*.py[cod]
+.env
+*.log
+experiments/infuse-proxy/local/
