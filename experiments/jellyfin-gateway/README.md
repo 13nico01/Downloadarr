@@ -1,0 +1,16 @@
+# Jellyfin-Gateway (experimenteller Go-Baustein)
+
+Dieser isolierte HTTP-Handler leitet Anfragen an ein fest konfiguriertes Jellyfin-Upstream weiter. Er startet keinen Server und verändert keine Dienste. Lokale Tests: `go test -race ./...` und `go vet ./...` (Go 1.22+).
+
+## Verhalten und Vertrag
+
+- Nur `GET /Videos/<ID>/stream`, ein `User-Agent: Infuse-Download` mit optionalem numerischem Versionssuffix (beobachtet: `Infuse-Download/8.5.13`), eine Jellyfin-ID im 32-stelligen Hex- oder UUID-Format und kein oder syntaktisch begrenzter `Range: bytes=...` gelten als Download-Kandidat. Alles andere einschließlich HEAD wird regulär durchgereicht. Ein User-Agent ist frei fälschbar, **kein Identitäts- oder Berechtigungsnachweis**.
+- Die Originalanfrage einschließlich Credentials und Range geht ausschließlich an den konfigurierten Upstream. Erst nach dessen Antwortstatus 200 oder 206 ruft der Handler synchron den optionalen Hook mit ID und Range auf und streamt anschließend die Upstream-Antwort. IDs und Range sind untrusted Eingaben; der Hook erhält weder HTTP-Request, Header, Query, Pfad noch Credentials. Hook muss nebenläufigkeitssicher, schnell und nicht blockierend sein; nicht loggen. Jede Anfrage erzeugt ein eigenes Ereignis, keine Deduplizierung.
+- Auf anderen Status für Kandidaten werden Status und Antwortheader weitergereicht, aber kein Antwort-Body und kein Hook ausgegeben. Ein Transportfehler ergibt einen leeren 502. Andere Anfragen bleiben unverändert im Rahmen der Go-Standard-Reverse-Proxy-Semantik; Hop-by-Hop-Header und Forwarding-Verhalten folgen `net/http/httputil`.
+- Der Baustein protokolliert keine Pfade, Tokens oder Transportfehler. Auch Einbettung, Upstream, Hook und Infrastruktur müssen entsprechend konfiguriert werden. Niemals Request-URLs, Header, IDs oder Range ungeprüft loggen. Die ID wird nur syntaktisch validiert; auch sie ist vom Client kontrolliert und darf nicht als vertrauenswürdig gelten.
+
+## Sicherheits- und Anschlussgrenzen
+
+Ein 200/206 ist lediglich ein tatsächlicher Upstream-Status für **diese Anfrage**, kein unabhängig geprüfter Beweis für Downloadrechte, Identität, Dateizugriff oder Cacheberechtigung. Ein vorgeschalteter Auth-Proxy, eine falsch konfigurierte Jellyfin-Instanz oder ein manipulierter Upstream können 200 liefern. Vor Worker-Zugriff, Medienauflösung und insbesondere jeder Cache-Auslieferung müssen die benötigten Rechte separat und für jeden Abruf zuverlässig geprüft werden. Der Hook darf aus einem Ereignis allein keinen privilegierten Auftrag starten; ID und Range sind nicht vertrauenswürdig. Der feste Upstream muss vertrauenswürdig und passend abgesichert sein, insbesondere TLS und Netzwerkgrenzen; Redirects werden als Antworten durchgereicht, nicht verfolgt.
+
+Es gibt weder Worker-Anbindung, Dateiauflösung, Cache, Deduplizierung, Transkodierung noch Auslieferung einer Ersatzdatei. Keine echte Jellyfin- oder Infuse-Geräteprüfung wurde für diesen Baustein vorgenommen; vollständiger Download bei leerem Cache und Offline-Abnahme bleiben offen. Kein produktionsreifer eigenständiger Dienst, keine Konfiguration, Deployments oder Secrets enthalten. Der Hook kann vor einem späteren Übertragungsabbruch aufgerufen werden; sein Aufruf bedeutet nicht, dass der Download vollständig war.
