@@ -18,6 +18,13 @@ func run(ctx context.Context, input, output string) error {
 }
 
 func runEncoder(ctx context.Context, input, output, encoder, device string) error {
+	return runProfile(ctx, input, output, encoder, device, "legacy")
+}
+
+func runProfile(ctx context.Context, input, output, encoder, device, profile string) error {
+	if profile != "legacy" && profile != "mobile" {
+		return errors.New("profile must be legacy or mobile")
+	}
 	if encoder != "cpu" && encoder != "vaapi" {
 		return errors.New("encoder must be cpu or vaapi")
 	}
@@ -42,6 +49,13 @@ func runEncoder(ctx context.Context, input, output, encoder, device string) erro
 	if !info.Mode().IsRegular() {
 		return errors.New("input must be a regular file")
 	}
+	var selection mobileSelection
+	if profile == "mobile" {
+		selection, err = selectMobile(ctx, input)
+		if err != nil {
+			return err
+		}
+	}
 	// The staging file is created in the destination directory, enabling an atomic,
 	// no-replace hard-link publication on the same filesystem.
 	tmp, err := os.CreateTemp(filepath.Dir(output), ".downloadarr-*.mp4")
@@ -57,7 +71,18 @@ func runEncoder(ctx context.Context, input, output, encoder, device string) erro
 	if encoder == "vaapi" {
 		args = append(args, "-vaapi_device", device)
 	}
-	args = append(args, "-i", input, "-map", "0:v:0", "-map", "0:a:0?", "-sn", "-dn")
+	args = append(args, "-i", input, "-map", "0:v:0")
+	if profile == "mobile" {
+		if selection.audio >= 0 {
+			args = append(args, "-map", fmt.Sprintf("0:%d", selection.audio))
+		}
+		if selection.subtitle >= 0 {
+			args = append(args, "-map", fmt.Sprintf("0:%d", selection.subtitle), "-c:s", "mov_text", "-disposition:s:0", selection.disposition)
+		}
+	} else {
+		args = append(args, "-map", "0:a:0?", "-sn")
+	}
+	args = append(args, "-dn")
 	if encoder == "vaapi" {
 		args = append(args, "-vf", "format=nv12,hwupload", "-c:v", "h264_vaapi", "-low_power", "1", "-b:v", "1600k")
 	} else {
@@ -83,6 +108,7 @@ func main() {
 	output := flag.String("output", "", "new MP4 output file")
 	encoder := flag.String("encoder", "cpu", "video encoder: cpu or vaapi")
 	device := flag.String("device", "/dev/dri/renderD128", "VAAPI render device")
+	profile := flag.String("profile", "legacy", "stream selection: legacy or mobile (experimental)")
 	flag.Parse()
 	if flag.NArg() != 0 {
 		fmt.Fprintln(os.Stderr, "unexpected positional arguments")
@@ -90,7 +116,7 @@ func main() {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	if err := runEncoder(ctx, *input, *output, *encoder, *device); err != nil {
+	if err := runProfile(ctx, *input, *output, *encoder, *device, *profile); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
 	}

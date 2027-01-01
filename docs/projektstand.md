@@ -14,7 +14,7 @@ Gewünscht ist ein kleinerer Infuse-Offlinedownload über Jellyfin, mit einem Ti
 
 ## Erster Transcoder-Prototyp und echter Medienausschnitt
 
-`transcoder/` enthält einen manuellen Go-CLI-Prototyp mit FFmpeg (CPU H.264/AAC), Überschreibschutz und Integrationstests; Verwendung und wesentliche Grenzen stehen in `transcoder/README.md`. Er wählt derzeit die erste Audiospur, übernimmt keine Untertitel und ist **noch nicht das mobile Zielprofil**. Vier Go-Tests und `go vet` wurden ausgeführt und bestanden. Go war hier nicht vorinstalliert; eine temporäre Toolchain und ein Binary im Scratch sind nicht dauerhaft verfügbar.
+`transcoder/` enthält einen manuellen Go-CLI-Prototyp mit FFmpeg (CPU oder Intel-VAAPI H.264/AAC), Überschreibschutz und Integrationstests; Verwendung und wesentliche Grenzen stehen in `transcoder/README.md`. Das experimentelle Profil `-profile mobile` wählt englischen Hauptton und explizit als Forced markierte englische Untertitel; bei fehlendem englischen Hauptton wählt es ersatzweise Default-/ersten geeigneten Ton und eine nicht als Forced markierte englische Untertitelspur. Originalton bzw. vollständige Untertitel sind anhand von Metadaten nicht sicher bestimmbar. Die Geräteabnahme steht aus.
 
 Unabhängig vom Go-Tool wurde ein 30-Sekunden-Ausschnitt einer tatsächlichen Folge aus der Mediathek mit FFmpeg in H.264/AAC auf 854×480 umgewandelt; die Ausgabe ist 4.226.181 Bytes groß und wurde vollständig dekodiert. Das Original wurde nur gelesen; eine vollständige temporäre Quellkopie und der Clip liegen im profilspezifischen Scratch und können automatisch bereinigt werden. Audio englisch, keine Untertitel, Bildqualität nicht auf dem iPad abgenommen.
 
