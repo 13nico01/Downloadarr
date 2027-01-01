@@ -12,5 +12,6 @@ Downloadarr soll kleinere Offline-Kopien für Infuse mit Jellyfin ermöglichen. 
 - [Lokaler Auftragsdienst-Prototyp](worker/README.md)
 - [Experiment: Jellyfin-Anfragen erkennen](experiments/jellyfin-gateway/README.md)
 - [Experiment: Live-fMP4 mit festem Umfang](experiments/live-stream/README.md)
+- [Experiment: begrenzter Jellyfin-Kaltstart](experiments/cold-download/README.md)
 
 Der Testproxy ist ein temporäres Diagnosewerkzeug, keine fertige Installation oder produktionsreife Sicherheitskomponente.
