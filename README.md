@@ -1,8 +1,13 @@
 # Downloadarr
 
-Downloadarr soll kleinere Offline-Kopien für Infuse mit Jellyfin ermöglichen. Der aktuelle Schwerpunkt ist die Prüfung des Übertragungswegs am Gerät, bevor der Dienst und seine Oberfläche entwickelt werden.
+Downloadarr soll kleinere Offline-Kopien für Infuse mit Jellyfin ermöglichen. Der aktuelle Schwerpunkt ist die technische Machbarkeit des ersten Downloads bei leerem Cache; der produktive Dienst ist noch nicht implementiert.
 
-- [Projektplan](docs/projektplan.md)
-- [Anleitung für den ersten Gerätetest](experiments/infuse-proxy/README.md)
+## Einstieg und aktueller Stand
+
+- [Projektplan und Abnahmekriterien](docs/projektplan.md)
+- [Aktueller Projektstand und Übergabe für neue Chats](docs/projektstand.md)
+- [Ergebnisse der Infuse-Gerätetests](docs/infuse-geraetetest.md)
+- [Anleitung für den Testproxy](experiments/infuse-proxy/README.md)
+- [Manueller Transcoder-Prototyp](transcoder/README.md)
 
 Der Testproxy ist ein temporäres Diagnosewerkzeug, keine fertige Installation oder produktionsreife Sicherheitskomponente.

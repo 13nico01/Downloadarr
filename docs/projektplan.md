@@ -1,5 +1,7 @@
 # Downloadarr – Projektplan
 
+> Aktueller Stand und Übergabe: [projektstand.md](projektstand.md). Die Ergebnisse der ersten Gerätetests stehen in [infuse-geraetetest.md](infuse-geraetetest.md). Die Abnahme des Erstdownloads bei leerem Cache ist weiterhin offen.
+
 Wer einen Film oder eine Folge in Infuse auf dem iPad oder iPhone für unterwegs lädt, soll eine kleinere Datei in guter Qualität erhalten. Der erste Maßstab ist die eigene Mediathek. Später sollen andere ihren Server mit Docker Compose ebenso einfach anschließen können.
 
 ## Gewünschter Funktionsumfang
