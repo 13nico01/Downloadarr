@@ -2,7 +2,7 @@
 
 ## Aufbau
 
-Infuse 8.5.13, persönliche Jellyfin-Verbindung über temporären HTTP-Testproxy. Getestet wurde derselbe Titel; die Originaldatei wurde nicht verändert. Ersatzdateien waren synthetische 30-Sekunden-Clips mit H.264/AAC. Der Proxy ist ein Diagnosewerkzeug, keine sichere Produktionskomponente.
+Infuse 8.5.13, persönliche Jellyfin-Verbindung über temporären HTTP-Testproxy. Die Originaldatei wurde nicht verändert. Zunächst dienten synthetische 30-Sekunden-Clips als Ersatzdateien; später wurde eine vollständig vorbereitete komprimierte Folge getestet. Der Proxy ist ein Diagnosewerkzeug, keine sichere Produktionskomponente.
 
 ## Beobachtungen
 
@@ -11,6 +11,7 @@ Infuse 8.5.13, persönliche Jellyfin-Verbindung über temporären HTTP-Testproxy
 | Originalwiedergabe | `Infuse-Direct/8.5.13` und `/Videos/<item>/stream`; Range-Anfragen. |
 | Originaldownload | `Infuse-Download/8.5.13`, gleicher Videopfad, `Range: bytes=0-`, Antwort 206. Download und Offline-Wiedergabe laut Gerätetest erfolgreich. |
 | Fertige MP4-Ersatzdatei, bekannte Länge, 206 | Download erfolgreich, Offline-Wiedergabe des Testclips bestätigt. |
+| Vollständig vorbereitete echte Folge, GPU-kodierte MP4, 496.447.007 Bytes | Proxy bestätigt `Infuse-Download`, `Range: bytes=0-`, Status 206 und Ersetzung; Transfer 17,084 Sekunden. Nutzer meldet Abschluss und Wiedergabe im Flugmodus. Nicht belegt ist, dass die gesamte Folge am Gerät bis zum Ende kontrolliert wurde; Original unverändert, Kopie ohne Untertitel. |
 | 30 Sekunden Verzögerung vor Antwort | Downloadfehler; Proxy protokolliert BrokenPipeError. Exakter Timeout und Ursache nicht nachgewiesen. |
 | Fragmentiertes MP4, unbekannte Länge, HTTP chunked, Antwort 200 auf Range-Anfrage, langsame Übertragung | Downloadfehler; Proxy protokolliert BrokenPipeError und ConnectionResetError. Mehrere Variablen gegenüber erfolgreichem Test geändert; Ursache offen. |
 | Fragmentiertes MP4, bekannte Länge, 206 | Download und Offline-Wiedergabe bestätigt. |
