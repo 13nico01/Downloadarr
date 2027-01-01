@@ -84,10 +84,38 @@ class Handler(BaseHTTPRequestHandler):
             conn.close()
 
     def serve_file(self, start, path):
+        if getattr(self.server, 'close_delimited', False) and self.command == 'GET':
+            self.send_response(200)
+            self.send_header('Content-Type', mimetypes.guess_type(self.server.test_file)[0] or 'application/octet-stream')
+            self.send_header('Connection', 'close')
+            self.end_headers()
+            self.close_connection = True
+            with open(self.server.test_file, 'rb') as f:
+                while chunk := f.read(65536):
+                    self.wfile.write(chunk)
+            self.wfile.flush()
+            log(method=self.command, path=path, request=selected(self.headers), status=200,
+                seconds=round(time.monotonic()-start, 3), replaced=True, close_delimited=True)
+            return
+        if getattr(self.server, 'stream_interval', 0) and self.command == 'GET':
+            self.send_response(200)
+            self.send_header('Content-Type', mimetypes.guess_type(self.server.test_file)[0] or 'application/octet-stream')
+            self.send_header('Transfer-Encoding', 'chunked')
+            self.end_headers()
+            with open(self.server.test_file, 'rb') as f:
+                while chunk := f.read(65536):
+                    self.wfile.write(f'{len(chunk):X}\r\n'.encode() + chunk + b'\r\n')
+                    self.wfile.flush()
+                    time.sleep(self.server.stream_interval)
+            self.wfile.write(b'0\r\n\r\n')
+            self.wfile.flush()
+            log(method=self.command, path=path, request=selected(self.headers), status=200,
+                seconds=round(time.monotonic()-start, 3), replaced=True, streaming=True)
+            return
         size = os.path.getsize(self.server.test_file)
         first, last, status = 0, size - 1, 200
         value = self.headers.get('Range')
-        if value:
+        if value and ',' not in value and not getattr(self.server, 'ignore_range', False):
             match = re.fullmatch(r'bytes=(\d*)-(\d*)', value.strip())
             if not match or not any(match.groups()):
                 self.send_error(416)
@@ -123,6 +151,9 @@ class Handler(BaseHTTPRequestHandler):
                     if not chunk: break
                     self.wfile.write(chunk)
                     remaining -= len(chunk)
+                    if remaining and getattr(self.server, 'paced_interval', 0):
+                        self.wfile.flush()
+                        time.sleep(self.server.paced_interval)
         log(method=self.command, path=path, request=selected(self.headers), status=status,
             seconds=round(time.monotonic()-start, 3), replaced=True)
 
@@ -135,6 +166,10 @@ def main():
     parser.add_argument('--replace-path', help='Exact URL path of the identified file request; no query string')
     parser.add_argument('--test-file', help='Prepared local media file to return for that path')
     parser.add_argument('--delay', type=float, default=0, help='Seconds to wait before serving the test file')
+    parser.add_argument('--stream-interval', type=float, default=0, help='Stream test file as unknown-length chunks, waiting this many seconds between 64 KiB chunks')
+    parser.add_argument('--paced-interval', type=float, default=0, help='Pace known-length file transfers between 64 KiB chunks')
+    parser.add_argument('--ignore-range', action='store_true', help='Ignore Range requests and return full known-length file with status 200')
+    parser.add_argument('--close-delimited', action='store_true', help='Send file without length or chunking; end response by closing connection')
     parser.add_argument('--timeout', type=float, default=60)
     args = parser.parse_args()
     upstream = urlsplit(args.upstream)
@@ -142,13 +177,17 @@ def main():
         parser.error('upstream must be an HTTP(S) base URL without credentials, query, or fragment')
     if bool(args.replace_path) != bool(args.test_file):
         parser.error('--replace-path and --test-file must be supplied together')
-    if args.delay < 0 or args.timeout <= 0:
-        parser.error('delay must be nonnegative and timeout positive')
+    if args.delay < 0 or args.stream_interval < 0 or args.paced_interval < 0 or args.timeout <= 0:
+        parser.error('intervals and delay must be nonnegative and timeout positive')
     if args.test_file and (not os.path.isfile(args.test_file) or os.path.getsize(args.test_file) == 0):
         parser.error('test file must be a nonempty regular file')
     server = ThreadingHTTPServer((args.listen, args.port), Handler)
     server.upstream, server.timeout = upstream, args.timeout
     server.replace_path, server.test_file, server.delay = args.replace_path, args.test_file, args.delay
+    server.stream_interval = args.stream_interval
+    server.paced_interval = args.paced_interval
+    server.ignore_range = args.ignore_range
+    server.close_delimited = args.close_delimited
     print(f'Listening on {args.listen}:{args.port}; upstream {upstream.scheme}://{upstream.netloc}', file=sys.stderr)
     server.serve_forever()
 
