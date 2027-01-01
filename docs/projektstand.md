@@ -10,7 +10,7 @@
 
 Gewünscht ist ein kleinerer Infuse-Offlinedownload über Jellyfin, mit einem Tipp auch bei leerem Cache, ohne Originaldateien zu verändern. Go, FFmpeg, SQLite, React/Tailwind und Compose sind der vorgeschlagene Stack, kein bereits fertiges System. Die Kriterien und Profilvorgaben stehen im Projektplan.
 
-**Status: Ein manueller Go-Transcoder-Prototyp ist vorhanden und mit synthetischen Dateien getestet; ein Produktivdienst und eine UI existieren noch nicht.** Der vorhandene Python-Proxy ist ein Experiment. Die zentrale Infuse-Integration ist noch keine bewiesene Lösung. Das Projektziel darf nicht als erreicht ausgegeben werden.
+**Status: Manuelle Go-Prototypen für Transcoder und lokalen Auftragsdienst sind vorhanden; ein Produktivdienst existiert noch nicht.** Der Python-Proxy ist ein Experiment. Der Auftragsdienst startet Transcoder-Aufträge seriell und bietet eine einfache lokale Oberfläche; er ist nicht mit Jellyfin/Infuse integriert. Die zentrale Infuse-Integration ist noch keine bewiesene Lösung. Das Projektziel darf nicht als erreicht ausgegeben werden.
 
 ## Erster Transcoder-Prototyp und echter Medienausschnitt
 
@@ -37,10 +37,10 @@ Ein erster vollständiger Testlauf mit VAAPI-Encoding, CPU-Decoding und Mobilpro
 
 ## Offene Architekturfragen / nächste sinnvolle Arbeit
 
-1. Das reale Encoding fortsetzen: ein mobiles Profil sowie englische Ton- und Untertitelwahl implementieren und am Gerät prüfen; Originale nur lesen. Den vollständigen Episodenlauf kontrolliert vorbereiten, davor Hostlast, RAM, Swap und Auswirkungen auf produktive Dienste prüfen. Der frühere Timeout ist nicht abschließend erklärt.
+1. Sichtbaren Produktkern vorantreiben: `worker/` enthält einen lokalen Prototyp mit serieller Auftragsverwaltung, Status-API und einfacher Oberfläche. Aufträge sind flüchtig, der Dienst hat keine Authentifizierung und lauscht nur auf Loopback. Nicht als Produktivsystem betreiben. Untertitelthemen sind vorerst nachrangig; der automatische Infuse-Erstdownload bleibt offen.
 2. Die Protokollfrage später kontrolliert weiter untersuchen: HTTP 200 mit bekannter Länge war am Gerät erfolgreich; derselbe Clip mit HTTP 200 und chunked ohne Längenangabe schlug auch bei praktisch ungedrosselter Übertragung fehl. Ohne Chunked und ohne Längenangabe meldete Infuse ebenfalls einen Fehler; die Ursache ist nicht nachgewiesen.
 3. Range-Fortsetzung, Abbruch, gleichzeitige Downloads, Rechteprüfung auch bei Cache-Treffern und reguläre Wiedergabe gesondert testen. User-Agent ist kein Autorisierungsnachweis.
-4. Erst mit ausreichend abgesicherter Integrationsstrategie Dienst, Cache und UI entlang des Projektplans entwickeln. FFmpeg-Profil und Untertitel separat am Gerät prüfen; Originale nur lesen.
+4. UI und Dienst dürfen zunächst als lokale, abgesicherte Prototypen entstehen. Die Freigabe als fertiger automatischer Downloadweg erfordert weiterhin eine nachgewiesene Integrationsstrategie. FFmpeg-Profil und Untertitel später separat am Gerät prüfen; Originale nur lesen.
 
 ## Lokales Experiment und Betriebssicherheit
 

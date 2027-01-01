@@ -16,6 +16,8 @@ Wer einen Film oder eine Folge in Infuse auf dem iPad oder iPhone für unterwegs
 
 ## Mobiles Standardprofil
 
+**Priorisierung:** Der Nutzer möchte derzeit sichtbaren Fortschritt beim vollständigen Downloadablauf; Untertitel haben vorerst niedrige Priorität und blockieren die Entwicklung nicht. Die folgenden Untertitelwünsche bleiben als spätere Anforderungen dokumentiert und sind nicht als bereits abgenommen zu verstehen.
+
 | Tonspuren der Quelle | Ton und Untertitel im Download |
 | --- | --- |
 | Englische Haupttonspur vorhanden | Englischer Ton mit vorhandenen englischen Forced-Untertiteln für fremdsprachige Dialoge und eingeblendete Texte. |

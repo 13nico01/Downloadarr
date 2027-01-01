@@ -9,5 +9,6 @@ Downloadarr soll kleinere Offline-Kopien für Infuse mit Jellyfin ermöglichen. 
 - [Ergebnisse der Infuse-Gerätetests](docs/infuse-geraetetest.md)
 - [Anleitung für den Testproxy](experiments/infuse-proxy/README.md)
 - [Manueller Transcoder-Prototyp](transcoder/README.md)
+- [Lokaler Auftragsdienst-Prototyp](worker/README.md)
 
 Der Testproxy ist ein temporäres Diagnosewerkzeug, keine fertige Installation oder produktionsreife Sicherheitskomponente.
