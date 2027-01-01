@@ -18,7 +18,7 @@ Gewünscht ist ein kleinerer Infuse-Offlinedownload über Jellyfin, mit einem Ti
 
 Unabhängig vom Go-Tool wurde ein 30-Sekunden-Ausschnitt einer tatsächlichen Folge aus der Mediathek mit FFmpeg in H.264/AAC auf 854×480 umgewandelt; die Ausgabe ist 4.226.181 Bytes groß und wurde vollständig dekodiert. Das Original wurde nur gelesen; eine vollständige temporäre Quellkopie und der Clip liegen im profilspezifischen Scratch und können automatisch bereinigt werden. Audio englisch, keine Untertitel, Bildqualität nicht auf dem iPad abgenommen.
 
-Ein anschließender Versuch, einen 34,2-Sekunden-Ausschnitt derselben Quelle mit dem Go-CLI-Prototyp zu kodieren, lief in ein Timeout nach 180 Sekunden und wurde beendet; kein erfolgreicher Output. Der Proxmox-Host hatte danach Load Average 24,08/20,88/11,89 bei 4 logischen CPUs und stark genutztem Swap. Ein ursächlicher Zusammenhang ist nicht belegt. Keine vollständige Folge mit dem Go-Prototyp kodiert; vor weiteren größeren Encodes Hostlast, RAM, Swap und Auswirkungen auf produktive Dienste erneut prüfen.
+Der frühere Versuch im ursprünglichen Entwicklungscontainer lief in ein Timeout. Auf der inzwischen eingerichteten separaten Entwicklungsumgebung wurde derselbe echte Ausschnitt mit dem Go-CLI erfolgreich verarbeitet: Quelle 13.859.175 Bytes, Ausgabe 4.466.632 Bytes, Laufzeit 53 Sekunden, Ausgabe 34,08 Sekunden, H.264 1080p und AAC. Die Ausgabe wurde mit FFmpeg vollständig dekodiert. Das ist ein kurzer Ausschnitt, keine ganze Folge und noch keine Qualitäts- oder Untertitelabnahme. Quell- und Testdateien sind keine Repository-Dateien.
 
 ## Gesicherte Erkenntnisse
 
@@ -29,7 +29,7 @@ Ein anschließender Versuch, einen 34,2-Sekunden-Ausschnitt derselben Quelle mit
 
 ## Offene Architekturfragen / nächste sinnvolle Arbeit
 
-1. Das reale Encoding fortsetzen: den Timeout des Go-Prototyps und die hohe Hostlast untersuchen, bevor längere Jobs gestartet werden. Ein mobiles Profil sowie englische Ton- und Untertitelwahl implementieren und am Gerät prüfen; Originale nur lesen.
+1. Das reale Encoding fortsetzen: ein mobiles Profil sowie englische Ton- und Untertitelwahl implementieren und am Gerät prüfen; Originale nur lesen. Den vollständigen Episodenlauf kontrolliert vorbereiten, davor Hostlast, RAM, Swap und Auswirkungen auf produktive Dienste prüfen. Der frühere Timeout ist nicht abschließend erklärt.
 2. Die Protokollfrage später kontrolliert weiter untersuchen: HTTP 200 mit bekannter Länge war am Gerät erfolgreich; derselbe Clip mit HTTP 200 und chunked ohne Längenangabe schlug auch bei praktisch ungedrosselter Übertragung fehl. Ohne Chunked und ohne Längenangabe meldete Infuse ebenfalls einen Fehler; die Ursache ist nicht nachgewiesen.
 3. Range-Fortsetzung, Abbruch, gleichzeitige Downloads, Rechteprüfung auch bei Cache-Treffern und reguläre Wiedergabe gesondert testen. User-Agent ist kein Autorisierungsnachweis.
 4. Erst mit ausreichend abgesicherter Integrationsstrategie Dienst, Cache und UI entlang des Projektplans entwickeln. FFmpeg-Profil und Untertitel separat am Gerät prüfen; Originale nur lesen.
@@ -40,4 +40,4 @@ Ein anschließender Versuch, einen 34,2-Sekunden-Ausschnitt derselben Quelle mit
 - Proxy ohne TLS, WebSockets oder produktionsreife Rechteprüfung; unverschlüsselte Anmeldung und Übertragung sind auf dem Netzwerkweg lesbar. Nicht öffentlich bereitstellen. Für Tests nur nach bewusster Risikoabwägung kurzzeitig einsetzen; Logs privat halten. Ersetzt beim konfigurierten Pfad sowohl Wiedergabe als auch Downloads.
 - Der Proxy wurde nach dem fehlgeschlagenen Close-Delimited-Gerätetest gestoppt; Port 8097 lauschte bei der Prüfung nicht. Vor Zugriff aktuellen Zustand erneut prüfen.
 - Synthetische Clips und rohe Testlogs lagen im profilspezifischen Scratch-Verzeichnis und können automatisch bereinigt worden sein; nicht als dauerhafte Projektdaten voraussetzen. Keine Zugangsdaten und Tokens abfragen oder protokollieren.
-- Persönliches Setup: bevorzugtes Ziel ist laut Plan eine eigene Compose-Installation in der bestehenden *arr-VM, nicht der hier laufende Testproxy. Adressen und Zustand vor jedem Zugriff prüfen. Bisher erfolgte kein Deployment und keine Änderung der *arr- oder Jellyfin-Konfiguration.
+- Persönliches Setup: dedizierte, unprivilegierte Debian-LXC-Entwicklungsumgebung mit installiertem Git, Go und FFmpeg; das Repository liegt dort unter `/opt/Downloadarr`. Verwaltung erfolgt über Proxmox. Die ursprüngliche Präferenz für die *arr-VM wurde zugunsten der dedizierten Umgebung geändert. Es gibt noch keinen Produktivdienst und keinen direkten Medien-Mount; keine Änderungen an *arr- oder Jellyfin-Konfiguration.

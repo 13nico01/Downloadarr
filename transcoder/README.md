@@ -3,20 +3,14 @@
 Ein manueller CLI-Prototyp, kein Dienst und keine Jellyfin-/Infuse-Integration. FFmpeg mit `libx264` und AAC muss über `PATH` verfügbar sein. Go 1.22 oder neuer wird zum Bauen benötigt.
 
 ```sh
-cd /root/Projects/Downloadarr/transcoder
+# Beispiel: aus dem Projektwurzelverzeichnis
+git status --short
+cd transcoder
 go build -o /pfad/zu/downloadarr-transcoder .
 /pfad/zu/downloadarr-transcoder -input /pfad/zur/quelle.mkv -output /pfad/zur/neuen-datei.mp4
 ```
 
-Für die bereitgestellte Quelle nach erneuter Ressourcenprüfung beispielsweise:
-
-```sh
-/root/.hermes/profiles/homelab/cache/scratch/downloadarr-transcoder \
-  -input /root/.hermes/profiles/homelab/cache/scratch/downloadarr-real-source.mkv \
-  -output /root/.hermes/profiles/homelab/cache/scratch/downloadarr-real-output.mp4
-```
-
-Der Beispielaufruf verarbeitet den **gesamten Film** und wurde nicht ausgeführt. Vorher verfügbaren Speicherplatz, RAM und Last prüfen. Binärdatei und Quelldatei im Scratch können automatisch bereinigt werden.
+Der Aufruf verarbeitet die **gesamte Quelldatei**. Vorher verfügbaren Speicherplatz, RAM, Hostlast und Auswirkungen auf andere Dienste prüfen. Für ein erstes Mobilprofil sind insbesondere Sprachauswahl und Untertitel noch zu ergänzen.
 
 Die erste Videospur wird mit CPU/libx264 (CRF 23, Preset medium), die erste Audiospur, falls vorhanden, als AAC mit 128 kbit/s kodiert. Es gibt keine automatische Sprachauswahl und **keine Untertitelauswahl**: Untertitel und Daten werden nicht übernommen. Keine Skalierung, Hardwarebeschleunigung, Zielgrößengarantie oder Fortschrittsanzeige; CRF garantiert weder eine kleinere Datei noch ein bestimmtes Qualitätsniveau. Video ist zwingend, Audio optional. Das Profil ist nicht als mobiles Projektziel oder Gerätetauglichkeit validiert. Decoder-, Filter- und Videoencoder-Threads sind auf jeweils einen begrenzt; dies ist keine allgemeine Ressourcenobergrenze.
 

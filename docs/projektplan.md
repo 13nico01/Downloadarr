@@ -29,7 +29,7 @@ Als Startwert für den Test bietet sich 1 GB pro Stunde einschließlich Ton an. 
 
 ## Installation im persönlichen Setup
 
-Der bevorzugte Installationsort ist die vorhandene *arr-VM auf dem Proxmox-Server. Vorgeschlagen ist ein eigenes Compose-Projekt in dieser VM. Beim ersten Funktionstest nutzt FFmpeg die CPU der VM. Die GPU-Ausstattung ist unbekannt. An einem typischen Titel werden die Dauer vom Tippen bis zur Offline-Verfügbarkeit sowie Original- und Downloadgröße gemessen.
+Für die Entwicklung wurde inzwischen ein eigener unprivilegierter LXC-Container eingerichtet. FFmpeg nutzt zunächst die CPU; die endgültige Installation und Ressourcenaufteilung werden nach Tests festgelegt. An einem typischen vollständigen Titel sind Dauer, Original- und Downloadgröße noch zu messen.
 
 ## Vorgeschlagener Softwarestack
 
