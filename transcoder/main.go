@@ -22,11 +22,21 @@ func runEncoder(ctx context.Context, input, output, encoder, device string) erro
 }
 
 func runProfile(ctx context.Context, input, output, encoder, device, profile string) error {
+	return runProfileDecoder(ctx, input, output, encoder, device, profile, "cpu")
+}
+
+func runProfileDecoder(ctx context.Context, input, output, encoder, device, profile, decoder string) error {
 	if profile != "legacy" && profile != "mobile" {
 		return errors.New("profile must be legacy or mobile")
 	}
 	if encoder != "cpu" && encoder != "vaapi" {
 		return errors.New("encoder must be cpu or vaapi")
+	}
+	if decoder != "cpu" && decoder != "vaapi" {
+		return errors.New("decoder must be cpu or vaapi")
+	}
+	if decoder == "vaapi" && encoder != "vaapi" {
+		return errors.New("VAAPI decoding requires VAAPI encoding")
 	}
 	if encoder == "vaapi" && !filepath.IsAbs(device) {
 		return errors.New("VAAPI device must be an absolute path")
@@ -71,6 +81,9 @@ func runProfile(ctx context.Context, input, output, encoder, device, profile str
 	if encoder == "vaapi" {
 		args = append(args, "-vaapi_device", device)
 	}
+	if decoder == "vaapi" {
+		args = append(args, "-xerror", "-hwaccel", "vaapi", "-hwaccel_device", device, "-hwaccel_output_format", "vaapi")
+	}
 	args = append(args, "-i", input, "-map", "0:v:0")
 	if profile == "mobile" {
 		if selection.audio >= 0 {
@@ -84,7 +97,12 @@ func runProfile(ctx context.Context, input, output, encoder, device, profile str
 	}
 	args = append(args, "-dn")
 	if encoder == "vaapi" {
-		args = append(args, "-vf", "format=nv12,hwupload", "-c:v", "h264_vaapi", "-low_power", "1", "-b:v", "1600k")
+		filter := "format=nv12,hwupload"
+		if decoder == "vaapi" {
+			// Reject software frames rather than silently uploading them after fallback.
+			filter = "format=vaapi"
+		}
+		args = append(args, "-vf", filter, "-c:v", "h264_vaapi", "-low_power", "1", "-b:v", "1600k")
 	} else {
 		args = append(args, "-c:v", "libx264", "-threads:v", "1", "-preset", "medium", "-crf", "23")
 	}
@@ -107,6 +125,7 @@ func main() {
 	input := flag.String("input", "", "input media file (read-only)")
 	output := flag.String("output", "", "new MP4 output file")
 	encoder := flag.String("encoder", "cpu", "video encoder: cpu or vaapi")
+	decoder := flag.String("decoder", "cpu", "video decoder: cpu or vaapi (experimental; requires VAAPI encoder)")
 	device := flag.String("device", "/dev/dri/renderD128", "VAAPI render device")
 	profile := flag.String("profile", "legacy", "stream selection: legacy or mobile (experimental)")
 	flag.Parse()
@@ -116,7 +135,7 @@ func main() {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	if err := runProfile(ctx, *input, *output, *encoder, *device, *profile); err != nil {
+	if err := runProfileDecoder(ctx, *input, *output, *encoder, *device, *profile, *decoder); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
 	}

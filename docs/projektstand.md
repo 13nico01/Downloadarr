@@ -22,6 +22,8 @@ Der frühere Versuch im ursprünglichen Entwicklungscontainer lief in ein Timeou
 
 Die Entwicklungsumgebung hat geteilten Zugriff auf die Intel-iGPU. Der Go-Prototyp unterstützt optional H.264-VAAPI-Encoding und kodierte den realen 34,2-Sekunden-Ausschnitt in 9 Sekunden: 13.859.175 Bytes Quelle, 6.985.676 Bytes Ausgabe. Ausgabe mit FFmpeg vollständig dekodiert, Quell-Checksumme blieb unverändert. Jellyfin blieb aktiv; gleichzeitige hohe Last und Qualität auf dem iPad wurden nicht geprüft. Die Werte sind ein technischer Versuch, keine Profilabnahme oder Garantie für andere Inhalte.
 
+Die optionale direkte VAAPI-Dekodierung wurde mit demselben H.264-1080p-Ausschnitt am echten Gerät getestet: Tool-Ausgabe 34,2 Sekunden, 6.985.430 Bytes, 9 Sekunden Laufzeit, vollständig dekodiert. FFmpeg-Diagnose bestätigte VAAPI-Frames am Decoder und Encoder. Daraus folgt kein allgemeiner Geschwindigkeitsvorteil oder eine Zusage für andere Formate, 10-Bit oder HDR; Messungen bei gleichzeitiger Nutzung sind nicht direkt vergleichbar. Die laufende erste vollständige Folge verwendet noch CPU-Dekodierung.
+
 ## Gesicherte Erkenntnisse
 
 - Im getesteten Infuse 8.5.13 kennzeichnet `Infuse-Download` den Download; die Wiedergabe nutzt `Infuse-Direct`. Beide verwendeten denselben `/Videos/<item>/stream`-Pfad. Dies ist eine Beobachtung, keine garantierte Sicherheits- oder Kompatibilitätseigenschaft.
