@@ -1,0 +1,22 @@
+[Unit]
+Description=Downloadarr experimental local worker
+After=network.target
+
+[Service]
+Type=simple
+User=downloadarr-worker
+Group=downloadarr-worker
+SupplementaryGroups=render
+WorkingDirectory=/var/lib/downloadarr-worker
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/downloadarr-worker/output
+ExecStart=/usr/local/bin/downloadarr-worker -listen 127.0.0.1:18080 -input-root /var/lib/downloadarr-worker/input -output-root /var/lib/downloadarr-worker/output -transcoder /usr/local/bin/downloadarr-transcoder -encoder vaapi -decoder vaapi
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
