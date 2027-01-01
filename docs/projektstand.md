@@ -20,7 +20,7 @@ Unabhängig vom Go-Tool wurde ein 30-Sekunden-Ausschnitt einer tatsächlichen Fo
 
 Der frühere Versuch im ursprünglichen Entwicklungscontainer lief in ein Timeout. Auf der inzwischen eingerichteten separaten Entwicklungsumgebung wurde derselbe echte Ausschnitt mit dem Go-CLI erfolgreich verarbeitet: Quelle 13.859.175 Bytes, Ausgabe 4.466.632 Bytes, Laufzeit 53 Sekunden, Ausgabe 34,08 Sekunden, H.264 1080p und AAC. Die Ausgabe wurde mit FFmpeg vollständig dekodiert. Das ist ein kurzer Ausschnitt, keine ganze Folge und noch keine Qualitäts- oder Untertitelabnahme. Quell- und Testdateien sind keine Repository-Dateien.
 
-Die Entwicklungsumgebung hat inzwischen geteilten Zugriff auf die Intel-iGPU. Ein **direkter FFmpeg-VAAPI-Test**, nicht der Go-Prototyp, kodierte zehn Sekunden des echten Ausschnitts in vier Sekunden nach H.264/AAC (1080p, 1.489.178 Bytes); die Ausgabe wurde vollständig dekodiert. Jellyfin blieb aktiv, und ein separater VAAPI-Test als Jellyfin-Benutzer funktionierte. Gleichzeitige Belastung wurde nicht getestet; GPU-Nutzung im Go-Prototyp, Bildqualität und längere Dateien bleiben offen.
+Die Entwicklungsumgebung hat geteilten Zugriff auf die Intel-iGPU. Der Go-Prototyp unterstützt optional H.264-VAAPI-Encoding und kodierte den realen 34,2-Sekunden-Ausschnitt in 9 Sekunden: 13.859.175 Bytes Quelle, 6.985.676 Bytes Ausgabe. Ausgabe mit FFmpeg vollständig dekodiert, Quell-Checksumme blieb unverändert. Jellyfin blieb aktiv; gleichzeitige hohe Last und Qualität auf dem iPad wurden nicht geprüft. Die Werte sind ein technischer Versuch, keine Profilabnahme oder Garantie für andere Inhalte.
 
 ## Gesicherte Erkenntnisse
 

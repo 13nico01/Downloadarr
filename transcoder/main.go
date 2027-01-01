@@ -14,6 +14,16 @@ import (
 )
 
 func run(ctx context.Context, input, output string) error {
+	return runEncoder(ctx, input, output, "cpu", "/dev/dri/renderD128")
+}
+
+func runEncoder(ctx context.Context, input, output, encoder, device string) error {
+	if encoder != "cpu" && encoder != "vaapi" {
+		return errors.New("encoder must be cpu or vaapi")
+	}
+	if encoder == "vaapi" && !filepath.IsAbs(device) {
+		return errors.New("VAAPI device must be an absolute path")
+	}
 	if input == "" || output == "" {
 		return errors.New("both -input and -output are required")
 	}
@@ -43,7 +53,18 @@ func run(ctx context.Context, input, output string) error {
 	if err := tmp.Close(); err != nil {
 		return fmt.Errorf("close staging file: %w", err)
 	}
-	cmd := exec.CommandContext(ctx, "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-threads", "1", "-filter_threads", "1", "-filter_complex_threads", "1", "-y", "-i", input, "-map", "0:v:0", "-map", "0:a:0?", "-sn", "-dn", "-c:v", "libx264", "-threads:v", "1", "-preset", "medium", "-crf", "23", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "-f", "mp4", name)
+	args := []string{"-nostdin", "-hide_banner", "-loglevel", "error", "-threads", "1", "-filter_threads", "1", "-filter_complex_threads", "1", "-y"}
+	if encoder == "vaapi" {
+		args = append(args, "-vaapi_device", device)
+	}
+	args = append(args, "-i", input, "-map", "0:v:0", "-map", "0:a:0?", "-sn", "-dn")
+	if encoder == "vaapi" {
+		args = append(args, "-vf", "format=nv12,hwupload", "-c:v", "h264_vaapi", "-low_power", "1", "-b:v", "1600k")
+	} else {
+		args = append(args, "-c:v", "libx264", "-threads:v", "1", "-preset", "medium", "-crf", "23")
+	}
+	args = append(args, "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "-f", "mp4", name)
+	cmd := exec.CommandContext(ctx, "ffmpeg", args...)
 	cmd.Stderr = os.Stderr
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("ffmpeg failed: %w", err)
@@ -60,6 +81,8 @@ func run(ctx context.Context, input, output string) error {
 func main() {
 	input := flag.String("input", "", "input media file (read-only)")
 	output := flag.String("output", "", "new MP4 output file")
+	encoder := flag.String("encoder", "cpu", "video encoder: cpu or vaapi")
+	device := flag.String("device", "/dev/dri/renderD128", "VAAPI render device")
 	flag.Parse()
 	if flag.NArg() != 0 {
 		fmt.Fprintln(os.Stderr, "unexpected positional arguments")
@@ -67,7 +90,7 @@ func main() {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	if err := run(ctx, *input, *output); err != nil {
+	if err := runEncoder(ctx, *input, *output, *encoder, *device); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
 	}

@@ -11,6 +11,23 @@ import (
 	"testing"
 )
 
+func TestUnavailableGPUFailsWithoutOutput(t *testing.T) {
+	d := t.TempDir()
+	input := filepath.Join(d, "source.mkv")
+	output := filepath.Join(d, "output.mp4")
+	if err := os.WriteFile(input, []byte("source"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("go", "run", ".", "-input", input, "-output", output, "-encoder", "vaapi", "-device", "/nonexistent/downloadarr-gpu")
+	b, err := cmd.CombinedOutput()
+	if err == nil || !strings.Contains(string(b), "ffmpeg failed") {
+		t.Fatalf("expected GPU initialization failure, got %v: %s", err, b)
+	}
+	if _, err := os.Lstat(output); !os.IsNotExist(err) {
+		t.Fatalf("output should not exist: %v", err)
+	}
+}
+
 func TestRejectExistingOutput(t *testing.T) {
 	d := t.TempDir()
 	input := filepath.Join(d, "source.mkv")

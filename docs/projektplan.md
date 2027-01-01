@@ -29,7 +29,7 @@ Als Startwert für den Test bietet sich 1 GB pro Stunde einschließlich Ton an. 
 
 ## Installation im persönlichen Setup
 
-Für die Entwicklung wurde inzwischen ein eigener unprivilegierter LXC-Container eingerichtet. Die Intel-iGPU ist als geteilter Render-Device-Zugang verfügbar und wurde mit einem kurzen VAAPI-Test geprüft; der Go-Prototyp nutzt derzeit weiterhin CPU. Die endgültige Installation und Ressourcenaufteilung werden nach Tests festgelegt. An einem typischen vollständigen Titel sind Dauer, Original- und Downloadgröße noch zu messen.
+Für die Entwicklung wurde inzwischen ein eigener unprivilegierter LXC-Container eingerichtet. Die Intel-iGPU ist als geteilter Render-Device-Zugang verfügbar; der Go-Prototyp unterstützt optional experimentelles H.264-VAAPI-Encoding. Die endgültige Installation und Ressourcenaufteilung werden nach Tests festgelegt. An einem typischen vollständigen Titel sind Dauer, Original- und Downloadgröße noch zu messen.
 
 ## Vorgeschlagener Softwarestack
 
