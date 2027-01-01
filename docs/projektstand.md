@@ -20,6 +20,8 @@ Unabhängig vom Go-Tool wurde ein 30-Sekunden-Ausschnitt einer tatsächlichen Fo
 
 Der frühere Versuch im ursprünglichen Entwicklungscontainer lief in ein Timeout. Auf der inzwischen eingerichteten separaten Entwicklungsumgebung wurde derselbe echte Ausschnitt mit dem Go-CLI erfolgreich verarbeitet: Quelle 13.859.175 Bytes, Ausgabe 4.466.632 Bytes, Laufzeit 53 Sekunden, Ausgabe 34,08 Sekunden, H.264 1080p und AAC. Die Ausgabe wurde mit FFmpeg vollständig dekodiert. Das ist ein kurzer Ausschnitt, keine ganze Folge und noch keine Qualitäts- oder Untertitelabnahme. Quell- und Testdateien sind keine Repository-Dateien.
 
+Die Entwicklungsumgebung hat inzwischen geteilten Zugriff auf die Intel-iGPU. Ein **direkter FFmpeg-VAAPI-Test**, nicht der Go-Prototyp, kodierte zehn Sekunden des echten Ausschnitts in vier Sekunden nach H.264/AAC (1080p, 1.489.178 Bytes); die Ausgabe wurde vollständig dekodiert. Jellyfin blieb aktiv, und ein separater VAAPI-Test als Jellyfin-Benutzer funktionierte. Gleichzeitige Belastung wurde nicht getestet; GPU-Nutzung im Go-Prototyp, Bildqualität und längere Dateien bleiben offen.
+
 ## Gesicherte Erkenntnisse
 
 - Im getesteten Infuse 8.5.13 kennzeichnet `Infuse-Download` den Download; die Wiedergabe nutzt `Infuse-Direct`. Beide verwendeten denselben `/Videos/<item>/stream`-Pfad. Dies ist eine Beobachtung, keine garantierte Sicherheits- oder Kompatibilitätseigenschaft.
